@@ -3,10 +3,16 @@ node_modules/
 **/node_modules/
 dist/
 build/
+**/dist/
+**/build/
 coverage/
 **/coverage/
+playwright-report/
+test-results/
+.nyc_output/
+*.pdf
 
-# Local secrets
+# Local environment and secrets
 .env
 .env.*
 !.env.example
@@ -20,18 +26,16 @@ playwright-report/
 test-results/
 .nyc_output/
 
-# Logs and temporary files
-*.log
-npm-debug.log*
-*.tsbuildinfo
-
-# Operating system files
+# Operating system, editor and tool state
 .DS_Store
 Thumbs.db
 Desktop.ini
-
-# IDE files
 .idea/
 .vscode/*
 !.vscode/extensions.json
 !.vscode/settings.json
+
+# Logs and temporary files
+*.log
+npm-debug.log*
+*.tsbuildinfo
