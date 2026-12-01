@@ -4,10 +4,15 @@ node_modules/
 
 # Build output and test artifacts
 dist/
+build/
+**/dist/
+**/build/
 coverage/
+**/coverage/
 playwright-report/
 test-results/
 .nyc_output/
+*.pdf
 
 # Local environment and secrets
 .env
