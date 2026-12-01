@@ -59,3 +59,7 @@ Summary generation, skill synthesis and experience rewriting must only use facts
 - PostgreSQL binds to localhost in development and persists data in a named Docker volume.
 - CI runs workspace builds, linting and tests on pull requests and pushes.
 - PDF rendering is planned with Playwright in the API runtime. The production image must include its required browser dependencies; this will be validated in the export milestone.
+
+## Frontend Design System
+
+The frontend tokens, light/dark theme behavior, shared components, accessibility rules and responsive layout guidance are documented in [design-system.md](design-system.md).
