@@ -1,0 +1,6 @@
+process.env.NODE_ENV ??= 'test'
+process.env.API_PORT ??= '3000'
+process.env.WEB_ORIGIN ??= 'http://localhost:5173'
+process.env.DATABASE_URL ??= 'postgresql://smartcv:test@localhost:5432/smartcv'
+process.env.JWT_ACCESS_SECRET ??= 'test-access-secret-that-is-long-enough-123'
+process.env.JWT_REFRESH_SECRET ??= 'test-refresh-secret-that-is-long-enough-456'

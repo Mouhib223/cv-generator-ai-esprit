@@ -2,6 +2,7 @@
 module.exports = {
   rootDir: '.',
   testRegex: '.*\\.spec\\.ts$',
+  setupFiles: ['<rootDir>/test/setup-env.cjs'],
   extensionsToTreatAsEsm: ['.ts'],
   transform: {
     '^.+\\.tsx?$': ['ts-jest', { useESM: true }],
@@ -16,4 +17,4 @@ module.exports = {
   ],
   coverageDirectory: './coverage',
   testEnvironment: 'node',
-};
+}
