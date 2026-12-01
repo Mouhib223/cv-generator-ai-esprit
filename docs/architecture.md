@@ -8,7 +8,7 @@ SmartCV AI is a French-first web application for creating and managing professio
 
 - `apps/web` owns navigation, accessible forms, client-side validation, server-state caching and CV presentation. It communicates with the API through HTTP and never receives provider credentials.
 - `apps/api` owns authentication, authorization, domain validation, persistence, AI orchestration and PDF generation. Controllers translate HTTP requests; services implement use cases; Prisma is the persistence boundary.
-- PostgreSQL is the source of truth for users, CV content and immutable CV versions. Local development uses the PostgreSQL service in `compose.yaml`.
+- PostgreSQL is the source of truth for users, CV content and immutable CV versions. Local development uses the `db` service in `docker-compose.yml`.
 - AI integrations are server-side adapters behind one provider interface. Provider selection is configuration-driven so use cases do not depend on OpenAI or Anthropic SDK details.
 
 ## Planned Source Layout
