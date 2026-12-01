@@ -1,0 +1,37 @@
+# Dependencies and build output
+node_modules/
+**/node_modules/
+dist/
+build/
+coverage/
+**/coverage/
+
+# Local secrets
+.env
+.env.*
+!.env.example
+**/.env
+**/.env.*
+!**/.env.example
+
+# Generated documents and test artifacts
+*.pdf
+playwright-report/
+test-results/
+.nyc_output/
+
+# Logs and temporary files
+*.log
+npm-debug.log*
+*.tsbuildinfo
+
+# Operating system files
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# IDE files
+.idea/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
