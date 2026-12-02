@@ -1,9 +1,10 @@
 /**
  * Singleton API client.
  *
- * Auth and user methods are served by the real API (HttpApiAdapter).
- * CV / version / AI methods are still mocked in-memory — replaced by
- * the HTTP implementation in Phase 6 (CVs) and Phase 7 (AI).
+ * Auth, user and CV methods → real API (HttpApiAdapter).
+ * Version and AI methods still mocked (in-memory):
+ *   TODO Phase 7: AI endpoints.
+ *   TODO Phase 11: Version endpoints.
  */
 
 import { HttpApiAdapter } from './http-adapter'

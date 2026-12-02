@@ -14,6 +14,7 @@ const environmentSchema = z.object({
   THROTTLE_TTL: z.coerce.number().int().min(1).default(60_000),
   THROTTLE_LIMIT: z.coerce.number().int().min(1).default(100),
   AUTH_THROTTLE_LIMIT: z.coerce.number().int().min(1).default(5),
+  MAX_CVS_PER_USER: z.coerce.number().int().min(1).default(20),
   AI_PROVIDER: z.enum(['openai', 'anthropic']).default('openai'),
   OPENAI_API_KEY: z.string().optional(),
   ANTHROPIC_API_KEY: z.string().optional(),
