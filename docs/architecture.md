@@ -11,36 +11,77 @@ SmartCV AI is a French-first web application for creating and managing professio
 - PostgreSQL is the source of truth for users, CV content and immutable CV versions. Local development uses the `db` service in `docker-compose.yml`.
 - AI integrations are server-side adapters behind one provider interface. Provider selection is configuration-driven so use cases do not depend on OpenAI or Anthropic SDK details.
 
-## Planned Source Layout
+## Source Layout (as of Phase 4)
 
 ```text
 apps/
-  web/
-    src/
-      app/                 # Router and application providers
-      components/ui/       # Shared shadcn/ui primitives
-      features/            # Auth, dashboard, editor, settings
-      lib/                 # API client and frontend utilities
-      styles/              # Tailwind entry and design tokens
+  web/                       # React client (Phase 3)
   api/
-    prisma/                # Schema, migrations and seed data
+    prisma/
+      schema.prisma          # PostgreSQL schema (see docs/database.md)
+      migrations/            # SQL migrations (prisma migrate)
+      seed.mjs               # development seed
     src/
-      common/              # Config, guards, filters and validation
+      common/
+        dto/                 # shared Swagger/DTO contracts
+        filters/             # global exception filter + Prisma error mapper
+        interceptors/        # request logging (method/path/status only)
+        logger/              # structured JSON logger
+        middleware/          # request-id middleware
+        utils/               # redaction and misc helpers
+      config/                # Zod-validated environment
       modules/
-        auth/
-        users/
-        cvs/
-        ai/
-        templates/
-        export/
-    test/                  # API integration tests
-e2e/                       # Playwright user workflows
-docs/                      # Architecture, AI safety and delivery docs
+        health/              # GET /api/health (app + database status)
+        auth/                # shell — Phase 5
+        users/               # shell — Phase 5
+        cv/                  # shell — Phase 6
+        versions/            # shell — Phase 11
+        ai/                  # shell — Phase 7
+        export/              # shell — Phase 10
+      prisma/                # global PrismaModule + PrismaService
+    test/                    # Jest + Supertest e2e, DB reset helper
+e2e/                         # Playwright user workflows (Phase 12)
+docs/
 ```
+
+## API Conventions
+
+- **Prefix and versioning**: all business routes live under `/api/v1/...`
+  (URI versioning, default `v1`). Health is version-neutral at
+  `/api/health` for operational probes.
+- **Error contract**: every error returns
+  `{ statusCode, code, message, details, timestamp, path }` from the global
+  exception filter. Codes: `VALIDATION_ERROR`, `UNAUTHORIZED`,
+  `FORBIDDEN`, `NOT_FOUND`, `CONFLICT`, `RATE_LIMITED`,
+  `SERVICE_UNAVAILABLE`, `INTERNAL_ERROR`. Prisma errors are mapped
+  (`P2002` → 409, `P2025` → 404, `P2003` → 409).
+- **Validation**: a global `ValidationPipe` with `whitelist`,
+  `forbidNonWhitelisted` and `transform`. Every request body must match a
+  class-validator DTO; unknown fields are rejected with 400.
+- **DTO convention**: one DTO class per request/response payload, placed
+  in the feature's `dto/` folder, named `<Purpose><Direction>.dto.ts`
+  (e.g. `CreateCvDto`, `UpdateCvDto`, `CvResponseDto`). DTOs carry
+  `@ApiProperty` decorators so Swagger documents the real contract;
+  response shapes are also exported as DTO classes for the OpenAPI
+  schema. Shared shapes live in `src/common/dto/`.
+- **Security headers**: helmet is applied globally. CORS is restricted to
+  `WEB_ORIGIN`. Request bodies are limited (10 kb JSON) — CV content is
+  stored per-field, never as one giant blob.
+- **Request correlation**: every request gets an `x-request-id` header
+  (accepted from the client or generated) echoed on the response. The
+  logging interceptor logs method, path, status and duration — never
+  bodies, queries or CV content. The `redact()` utility scrubs personal
+  data from any structured log meta.
 
 ## Data Ownership
 
-The relational model will center on `User` and `Cv`. CV-owned records include personal profile data, experiences, education, skills, languages and certifications. Every record is authorized through its owning user. CV versions are immutable snapshots with creation metadata; comparisons operate on snapshots rather than mutating prior versions. The Prisma schema and ER diagram will be delivered with the database phase.
+The relational model centers on `User` and `Cv`. CV-owned records include
+personal profile data, experiences, education, skills, languages and
+certifications. Every record is authorized through its owning user
+(cascade on delete). CV versions are immutable snapshots with creation
+metadata; comparisons operate on snapshots rather than mutating prior
+versions. See [database.md](database.md) for the ER diagram and table
+reference.
 
 ## AI Request Flow
 
@@ -56,7 +97,9 @@ Summary generation, skill synthesis and experience rewriting must only use facts
 
 - Authentication uses JWTs; every CV and version operation is scoped to the authenticated owner.
 - Configuration is supplied by environment variables. `.env.example` contains local-only values and placeholders, not real secrets; `.env` files are ignored by Git.
-- PostgreSQL binds to localhost in development and persists data in a named Docker volume.
+- PostgreSQL binds to localhost in development (host port 5433, and 5434
+  for the throwaway test database) and persists data in a named Docker
+  volume.
 - CI runs workspace builds, linting and tests on pull requests and pushes.
 - PDF rendering is planned with Playwright in the API runtime. The production image must include its required browser dependencies; this will be validated in the export milestone.
 
