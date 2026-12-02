@@ -1,0 +1,235 @@
+// SmartCV AI — PostgreSQL schema
+// Conventions: cuid() identifiers, timestamped rows, cascade deletes
+// from owner to owned records, order columns for sortable sections.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ─── Enums ───────────────────────────────────────────────────────────────────
+
+enum CvStatus {
+  DRAFT
+  COMPLETE
+}
+
+enum CvTemplate {
+  CLASSIC
+  MODERN
+  MINIMAL
+}
+
+enum SkillLevel {
+  BEGINNER
+  INTERMEDIATE
+  ADVANCED
+  EXPERT
+}
+
+enum SkillCategory {
+  TECHNICAL
+  SOFT
+  LANGUAGE
+  TOOL
+  OTHER
+}
+
+// ─── Identity ────────────────────────────────────────────────────────────────
+
+model User {
+  id           String         @id @default(cuid())
+  fullName     String
+  email        String         @unique
+  passwordHash String
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+
+  refreshTokens RefreshToken[]
+  cvs           Cv[]
+  aiUsages      AiUsage[]
+}
+
+model RefreshToken {
+  id        String    @id @default(cuid())
+  tokenHash String    @unique
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  revokedAt DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId])
+}
+
+// ─── CV ─────────────────────────────────────────────────────────────────────
+
+model Cv {
+  id           String     @id @default(cuid())
+  title        String
+  template     CvTemplate @default(CLASSIC)
+  status       CvStatus   @default(DRAFT)
+  customization Json      @default("{}")
+  order        Int        @default(0)
+  userId       String
+  user         User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  personalInfo   PersonalInfo?
+  experiences     Experience[]
+  educations      Education[]
+  skills          Skill[]
+  languages       Language[]
+  certifications  Certification[]
+  versions        CvVersion[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId, updatedAt])
+}
+
+model PersonalInfo {
+  id       String @id @default(cuid())
+  cvId     String @unique
+  cv       Cv     @relation(fields: [cvId], references: [id], onDelete: Cascade)
+
+  fullName  String
+  jobTitle  String
+  summary   String  @default("")
+  email     String
+  phone     String  @default("")
+  address   String  @default("")
+  linkedin  String?
+  github    String?
+  website   String?
+  photoUrl  String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Experience {
+  id          String  @id @default(cuid())
+  cvId        String
+  cv          Cv      @relation(fields: [cvId], references: [id], onDelete: Cascade)
+
+  company     String
+  role        String
+  location    String  @default("")
+  startDate   DateTime
+  endDate     DateTime?
+  current     Boolean @default(false)
+  description String  @default("")
+  order       Int     @default(0)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([cvId, order])
+}
+
+model Education {
+  id          String  @id @default(cuid())
+  cvId        String
+  cv          Cv      @relation(fields: [cvId], references: [id], onDelete: Cascade)
+
+  institution String
+  degree      String
+  field       String  @default("")
+  startDate   DateTime
+  endDate     DateTime?
+  current     Boolean @default(false)
+  description String?
+  order       Int     @default(0)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([cvId, order])
+}
+
+model Skill {
+  id       String       @id @default(cuid())
+  cvId     String
+  cv       Cv           @relation(fields: [cvId], references: [id], onDelete: Cascade)
+
+  name     String
+  level    SkillLevel   @default(INTERMEDIATE)
+  category SkillCategory @default(TECHNICAL)
+  order    Int          @default(0)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([cvId, name])
+  @@index([cvId, order])
+}
+
+model Language {
+  id    String @id @default(cuid())
+  cvId  String
+  cv    Cv     @relation(fields: [cvId], references: [id], onDelete: Cascade)
+
+  name  String
+  level String
+  order Int    @default(0)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([cvId, name])
+  @@index([cvId, order])
+}
+
+model Certification {
+  id     String   @id @default(cuid())
+  cvId   String
+  cv     Cv       @relation(fields: [cvId], references: [id], onDelete: Cascade)
+
+  name   String
+  issuer String
+  date   DateTime
+  url    String?
+  order  Int      @default(0)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([cvId, order])
+}
+
+// ─── Versioning ─────────────────────────────────────────────────────────────
+
+model CvVersion {
+  id        String   @id @default(cuid())
+  cvId      String
+  cv        Cv       @relation(fields: [cvId], references: [id], onDelete: Cascade)
+
+  label     String
+  snapshot  Json
+  createdAt DateTime @default(now())
+
+  @@index([cvId, createdAt])
+}
+
+// ─── AI quota tracking (per user, per day) ──────────────────────────────────
+
+model AiUsage {
+  id     String   @id @default(cuid())
+  userId String
+  user   User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  date             DateTime @db.Date
+  summaryCount     Int      @default(0)
+  skillsCount      Int      @default(0)
+  experienceCount  Int      @default(0)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([userId, date])
+}
