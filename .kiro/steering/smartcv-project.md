@@ -56,10 +56,25 @@ Sequential phases. For each: inspect → understand → plan → implement → r
 
 - Phase 1 (project initialization): **COMPLETE** — merged to main (merge `26e5930`)
 - Phase 2 (design system): **COMPLETE** — merged to main (merge `3db7ce9`), fixes merged (`95e7a1b`)
-- Phases 3–14: **NOT STARTED**
+- Phase 3 (frontend development): **COMPLETE** — merged to main (merge `a78ebc9`)
+- Phases 4–14: **NOT STARTED**
+
+## Temporary Frontend Mock (must be replaced)
+
+`apps/web/src/lib/api/mock-adapter.ts` (MockApiAdapter) backs ALL data access. The UI only
+depends on the `ApiAdapter` interface (`lib/api/adapter.ts`) via the singleton in
+`lib/api/client.ts` — swap that one file in Phases 5/6/7 to connect the real backend.
+The mock is clearly documented in the file header with per-phase TODOs.
 
 ## Known Remaining Issues
 
 - 10 moderate audit advisories in Jest's transitive dependencies (`glob`, `minimatch`) — dev-only, documented in `docs/security-notes.md`. Defer until a safe Jest upgrade path is available.
-- The `/design-system` Vite chunk is code-split but not tree-shaken (acceptable — it doesn't load in production navigation).
+- MockApiAdapter is temporary (see above) — all data is in-memory and resets on reload.
+- 4 ESLint warnings (`react-hooks/incompatible-library`) from React Hook Form `watch()` in the React Compiler plugin — known limitation, compiler skips those components.
+- Version comparison UI (compare two versions side by side) is structure-only; full diff view comes with Phase 11.
+- No pull requests exist on GitHub (no gh CLI). Merges done locally and pushed.
+
+## Known Remaining Issues
+
+- 10 moderate audit advisories in Jest's transitive dependencies (`glob`, `minimatch`) — dev-only, documented in `docs/security-notes.md`. Defer until a safe Jest upgrade path is available.
 - No pull requests exist on GitHub (previous agent had no gh CLI). Merges done locally and pushed.
