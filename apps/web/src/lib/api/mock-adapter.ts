@@ -192,10 +192,9 @@ export class MockApiAdapter implements ApiAdapter {
     accessToken = null
   }
 
-  async refreshToken(): Promise<{ accessToken: string }> {
+  async restoreSession(): Promise<User | null> {
     await delay(200)
-    if (!accessToken) throw new Error('Non authentifié.')
-    return { accessToken }
+    return currentUser ? { ...currentUser } : null
   }
 
   // ── User ──────────────────────────────────────────────────────────────────

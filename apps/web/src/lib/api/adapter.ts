@@ -30,7 +30,7 @@ export interface ApiAdapter {
   login(payload: LoginPayload): Promise<AuthResponse>
   register(payload: RegisterPayload): Promise<AuthResponse>
   logout(): Promise<void>
-  refreshToken(): Promise<{ accessToken: string }>
+  restoreSession(): Promise<User | null>
 
   // User
   getProfile(): Promise<User>

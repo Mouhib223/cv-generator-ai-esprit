@@ -2,6 +2,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { toast } from 'sonner'
+import { useNavigate } from 'react-router-dom'
 import { ConfirmDialog } from '@/components/feedback/confirm-dialog'
 import { FormField } from '@/components/form-field'
 import { PageHeader } from '@/components/page-header'
@@ -104,6 +105,8 @@ function ProfileTab() {
 
 function PasswordTab() {
   const [serverError, setServerError] = useState<string | null>(null)
+  const { logout } = useAuth()
+  const navigate = useNavigate()
 
   const {
     register,
@@ -121,8 +124,10 @@ function PasswordTab() {
         currentPassword: values.currentPassword,
         newPassword: values.newPassword,
       })
-      toast.success('Mot de passe modifié.')
+      toast.success('Mot de passe modifié. Reconnectez-vous.')
       reset()
+      await logout()
+      navigate('/connexion', { replace: true })
     } catch (err) {
       setServerError(
         err instanceof Error
@@ -237,12 +242,14 @@ function PreferencesTab() {
 
 function DangerZoneTab() {
   const { logout } = useAuth()
+  const navigate = useNavigate()
 
   const handleDelete = async () => {
     try {
       await apiClient.deleteAccount()
       toast.success('Compte supprimé.')
       await logout()
+      navigate('/', { replace: true })
     } catch (err) {
       toast.error(
         err instanceof Error
