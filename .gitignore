@@ -39,3 +39,6 @@ Desktop.ini
 *.log
 npm-debug.log*
 *.tsbuildinfo
+
+# Accidental nested repository clone (not part of the monorepo)
+cv-generator-ai-esprit/
