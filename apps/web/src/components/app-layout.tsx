@@ -1,14 +1,15 @@
 import { useState, type ReactNode } from 'react'
 import {
   ArrowUpRight,
-  BriefcaseBusiness,
   ChevronDown,
   FileText,
   LayoutDashboard,
+  LogOut,
   Menu,
   Settings2,
 } from 'lucide-react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
+import { toast } from 'sonner'
 import { ThemeToggle } from '@/components/theme-toggle'
 import { Container } from '@/components/container'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
@@ -29,17 +30,17 @@ import {
   SheetTitle,
   SheetTrigger,
 } from '@/components/ui/sheet'
+import { useAuth } from '@/providers/auth-provider'
 
 const navigation = [
-  { to: '/app', label: 'Vue d’ensemble', icon: LayoutDashboard, end: true },
+  { to: '/app', label: "Vue d'ensemble", icon: LayoutDashboard, end: true },
   { to: '/app/cvs', label: 'Mes CV', icon: FileText },
-  { to: '/app/profil', label: 'Mon profil', icon: BriefcaseBusiness },
   { to: '/app/parametres', label: 'Paramètres', icon: Settings2 },
 ]
 
 function NavigationLinks({ onNavigate }: { onNavigate?: () => void }) {
   return (
-    <nav aria-label="Navigation de l’espace" className="grid gap-1 px-3">
+    <nav aria-label="Navigation principale" className="grid gap-1 px-3">
       {navigation.map(({ to, label, icon: Icon, end }) => (
         <NavLink
           className={({ isActive }) =>
@@ -103,7 +104,7 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
 export function Breadcrumbs({ children }: { children: ReactNode }) {
   return (
     <nav
-      aria-label="Fil d’Ariane"
+      aria-label="Fil d'Ariane"
       className="flex items-center gap-2 text-sm text-muted-foreground"
     >
       <Link
@@ -127,11 +128,26 @@ export function Breadcrumbs({ children }: { children: ReactNode }) {
 
 export function AppLayout() {
   const [mobileOpen, setMobileOpen] = useState(false)
+  const { user, logout } = useAuth()
   const location = useLocation()
   const currentPage =
     navigation.find(({ to, end }) =>
       end ? location.pathname === to : location.pathname.startsWith(to),
     )?.label ?? 'Espace de travail'
+
+  const initials = user?.fullName
+    ? user.fullName
+        .split(' ')
+        .map((n) => n[0])
+        .join('')
+        .toUpperCase()
+        .slice(0, 2)
+    : 'U'
+
+  const handleLogout = async () => {
+    await logout()
+    toast.success('Vous avez été déconnecté.')
+  }
 
   return (
     <div className="min-h-screen bg-background text-foreground lg:grid lg:grid-cols-[248px_minmax(0,1fr)]">
@@ -174,9 +190,11 @@ export function AppLayout() {
                   variant="ghost"
                 >
                   <Avatar className="size-8">
-                    <AvatarFallback>SM</AvatarFallback>
+                    <AvatarFallback>{initials}</AvatarFallback>
                   </Avatar>
-                  <span className="hidden text-sm sm:inline">Mon compte</span>
+                  <span className="hidden text-sm sm:inline">
+                    {user?.fullName ?? 'Mon compte'}
+                  </span>
                   <ChevronDown
                     aria-hidden="true"
                     className="hidden size-4 sm:inline"
@@ -184,23 +202,29 @@ export function AppLayout() {
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-56">
-                <DropdownMenuLabel>Compte SmartCV</DropdownMenuLabel>
+                <DropdownMenuLabel>
+                  {user?.fullName ?? 'Mon compte'}
+                </DropdownMenuLabel>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem asChild>
-                  <Link to="/app/profil">Mon profil</Link>
-                </DropdownMenuItem>
-                <DropdownMenuItem asChild>
-                  <Link to="/app/parametres">Paramètres</Link>
+                  <Link to="/app/parametres">
+                    <Settings2 aria-hidden="true" className="mr-2 size-4" />
+                    Parametres
+                  </Link>
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem asChild>
                   <Link to="/">
-                    Quitter l’espace{' '}
-                    <ArrowUpRight
-                      aria-hidden="true"
-                      className="ml-auto size-4"
-                    />
+                    <ArrowUpRight aria-hidden="true" className="mr-2 size-4" />
+                    Accueil
                   </Link>
+                </DropdownMenuItem>
+                <DropdownMenuItem
+                  className="text-destructive focus:text-destructive"
+                  onSelect={() => void handleLogout()}
+                >
+                  <LogOut aria-hidden="true" className="mr-2 size-4" />
+                  Deconnexion
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
@@ -212,7 +236,7 @@ export function AppLayout() {
           </Container>
         </main>
         <footer className="border-t border-border px-5 py-4 text-xs text-muted-foreground sm:px-8">
-          SmartCV AI <span aria-hidden="true">·</span> ESPRIT 2026/2027
+          SmartCV AI <span aria-hidden="true">.</span> ESPRIT 2026/2027
         </footer>
       </div>
     </div>
