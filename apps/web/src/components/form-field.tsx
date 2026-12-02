@@ -1,4 +1,5 @@
 import { useId, type ReactNode } from 'react'
+import { cn } from '@/lib/utils'
 import { Label } from '@/components/ui/label'
 
 type FieldControlProps = {
@@ -12,6 +13,7 @@ type FormFieldProps = {
   hint?: string
   error?: string
   required?: boolean
+  className?: string
   children: (props: FieldControlProps) => ReactNode
 }
 
@@ -20,6 +22,7 @@ export function FormField({
   hint,
   error,
   required,
+  className,
   children,
 }: FormFieldProps) {
   const id = useId()
@@ -27,7 +30,7 @@ export function FormField({
   const errorId = `${id}-error`
 
   return (
-    <div className="grid gap-2">
+    <div className={cn('grid gap-2', className)}>
       <Label htmlFor={id}>
         {label}
         {required ? (
