@@ -57,7 +57,24 @@ Sequential phases. For each: inspect → understand → plan → implement → r
 - Phase 1 (project initialization): **COMPLETE** — merged to main (merge `26e5930`)
 - Phase 2 (design system): **COMPLETE** — merged to main (merge `3db7ce9`), fixes merged (`95e7a1b`)
 - Phase 3 (frontend development): **COMPLETE** — merged to main (merge `a78ebc9`)
-- Phases 4–14: **NOT STARTED**
+- Phase 4 (backend architecture): **COMPLETE** — merged to main (merge `124febf`)
+- Phases 5–14: **NOT STARTED**
+
+## Backend Architecture Notes (Phase 4)
+
+- Module shells exist in `apps/api/src/modules/` for auth, users, cv,
+  versions, ai, export — each header documents its phase's TODOs.
+- Business routes are versioned `/api/v1/...`; health is version-neutral at
+  `/api/health`.
+- Error contract: `{ statusCode, code, message, details, timestamp, path }`
+  (see `GlobalExceptionFilter`). Prisma P2002→409, P2025→404, P2003→409.
+- Dev DB: `docker compose up -d db` (127.0.0.1:5433); test DB:
+  `docker compose up -d db-test` (127.0.0.1:5434, database smartcv_test).
+  Port 5432 is usually taken by a local PostgreSQL service on Windows.
+- Seed: `npm run prisma:seed --workspace @smartcv/api` (demo@smartcv.dev / demo1234).
+- Passwords hashed with Node scrypt: `scrypt$salt$hash`.
+- MockApiAdapter remains the frontend data source until Phase 5/6 wire
+  HttpApiAdapter to these endpoints.
 
 ## Temporary Frontend Mock (must be replaced)
 
