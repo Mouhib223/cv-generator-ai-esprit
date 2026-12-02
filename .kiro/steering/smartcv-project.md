@@ -58,7 +58,8 @@ Sequential phases. For each: inspect → understand → plan → implement → r
 - Phase 2 (design system): **COMPLETE** — merged to main (merge `3db7ce9`), fixes merged (`95e7a1b`)
 - Phase 3 (frontend development): **COMPLETE** — merged to main (merge `a78ebc9`)
 - Phase 4 (backend architecture): **COMPLETE** — merged to main (merge `124febf`)
-- Phases 5–14: **NOT STARTED**
+- Phase 5 (authentication): **COMPLETE** — merged to main (merge `64c14ba`)
+- Phases 6–14: **NOT STARTED**
 
 ## Backend Architecture Notes (Phase 4)
 
