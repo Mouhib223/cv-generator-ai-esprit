@@ -1,9 +1,185 @@
-import { Link } from 'react-router-dom'
+import { zodResolver } from '@hookform/resolvers/zod'
+import { useState } from 'react'
+import { useForm } from 'react-hook-form'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { FormField } from '@/components/form-field'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import { loginSchema, registerSchema } from '@/lib/cv-schemas'
+import type { LoginFormValues, RegisterFormValues } from '@/lib/cv-schemas'
+import { useAuth } from '@/providers/auth-provider'
 
 type AuthPageProps = { mode: 'login' | 'signup' }
+
+function LoginForm() {
+  const { login } = useAuth()
+  const navigate = useNavigate()
+  const location = useLocation()
+  const from =
+    (location.state as { from?: { pathname: string } })?.from?.pathname ??
+    '/app'
+  const [serverError, setServerError] = useState<string | null>(null)
+
+  const {
+    register,
+    handleSubmit,
+    formState: { errors, isSubmitting },
+  } = useForm<LoginFormValues>({ resolver: zodResolver(loginSchema) })
+
+  const onSubmit = async (values: LoginFormValues) => {
+    setServerError(null)
+    try {
+      await login(values.email, values.password)
+      navigate(from, { replace: true })
+    } catch (err) {
+      setServerError(
+        err instanceof Error
+          ? err.message
+          : 'Identifiants incorrects. Vérifiez votre e-mail et votre mot de passe.',
+      )
+    }
+  }
+
+  return (
+    <form
+      className="mt-7 grid gap-5"
+      noValidate
+      onSubmit={handleSubmit(onSubmit)}
+    >
+      {serverError ? (
+        <p
+          className="rounded-md border border-destructive bg-destructive/5 px-4 py-3 text-sm text-destructive"
+          role="alert"
+        >
+          {serverError}
+        </p>
+      ) : null}
+      <FormField error={errors.email?.message} label="Adresse e-mail" required>
+        {(field) => (
+          <Input
+            autoComplete="email"
+            placeholder="nom@exemple.fr"
+            type="email"
+            {...field}
+            {...register('email')}
+          />
+        )}
+      </FormField>
+      <FormField error={errors.password?.message} label="Mot de passe" required>
+        {(field) => (
+          <Input
+            autoComplete="current-password"
+            placeholder="Votre mot de passe"
+            type="password"
+            {...field}
+            {...register('password')}
+          />
+        )}
+      </FormField>
+      <Button className="w-full" disabled={isSubmitting} type="submit">
+        {isSubmitting ? 'Connexion…' : 'Se connecter'}
+      </Button>
+    </form>
+  )
+}
+
+function RegisterForm() {
+  const { register: registerUser } = useAuth()
+  const navigate = useNavigate()
+  const [serverError, setServerError] = useState<string | null>(null)
+
+  const {
+    register,
+    handleSubmit,
+    formState: { errors, isSubmitting },
+  } = useForm<RegisterFormValues>({ resolver: zodResolver(registerSchema) })
+
+  const onSubmit = async (values: RegisterFormValues) => {
+    setServerError(null)
+    try {
+      await registerUser(values.fullName, values.email, values.password)
+      navigate('/app', { replace: true })
+    } catch (err) {
+      setServerError(
+        err instanceof Error
+          ? err.message
+          : 'Impossible de créer le compte. Réessayez dans un instant.',
+      )
+    }
+  }
+
+  return (
+    <form
+      className="mt-7 grid gap-5"
+      noValidate
+      onSubmit={handleSubmit(onSubmit)}
+    >
+      {serverError ? (
+        <p
+          className="rounded-md border border-destructive bg-destructive/5 px-4 py-3 text-sm text-destructive"
+          role="alert"
+        >
+          {serverError}
+        </p>
+      ) : null}
+      <FormField error={errors.fullName?.message} label="Nom complet" required>
+        {(field) => (
+          <Input
+            autoComplete="name"
+            placeholder="Camille Martin"
+            {...field}
+            {...register('fullName')}
+          />
+        )}
+      </FormField>
+      <FormField error={errors.email?.message} label="Adresse e-mail" required>
+        {(field) => (
+          <Input
+            autoComplete="email"
+            placeholder="nom@exemple.fr"
+            type="email"
+            {...field}
+            {...register('email')}
+          />
+        )}
+      </FormField>
+      <FormField
+        error={errors.password?.message}
+        hint="Au moins 8 caractères"
+        label="Mot de passe"
+        required
+      >
+        {(field) => (
+          <Input
+            autoComplete="new-password"
+            placeholder="Choisissez un mot de passe"
+            type="password"
+            {...field}
+            {...register('password')}
+          />
+        )}
+      </FormField>
+      <FormField
+        error={errors.confirmPassword?.message}
+        label="Confirmer le mot de passe"
+        required
+      >
+        {(field) => (
+          <Input
+            autoComplete="new-password"
+            placeholder="Répétez votre mot de passe"
+            type="password"
+            {...field}
+            {...register('confirmPassword')}
+          />
+        )}
+      </FormField>
+      <Button className="w-full" disabled={isSubmitting} type="submit">
+        {isSubmitting ? 'Création…' : 'Créer mon compte'}
+      </Button>
+    </form>
+  )
+}
 
 export function AuthPage({ mode }: AuthPageProps) {
   const isSignup = mode === 'signup'
@@ -23,7 +199,14 @@ export function AuthPage({ mode }: AuthPageProps) {
             : 'Retrouvez vos CV et continuez là où vous en étiez.'}
         </p>
       </div>
-      <section className="w-full max-w-md justify-self-center rounded-lg border border-border bg-card p-6 shadow-soft sm:p-8">
+      <section
+        aria-label={
+          isSignup
+            ? 'Formulaire de création de compte'
+            : 'Formulaire de connexion'
+        }
+        className="w-full max-w-md justify-self-center rounded-lg border border-border bg-card p-6 shadow-soft sm:p-8"
+      >
         <div>
           <h2 className="text-xl font-semibold text-card-foreground">
             {isSignup ? 'Créer un compte' : 'Connexion'}
@@ -34,45 +217,7 @@ export function AuthPage({ mode }: AuthPageProps) {
               : 'Entrez vos identifiants pour continuer.'}
           </p>
         </div>
-        <form
-          className="mt-7 grid gap-5"
-          onSubmit={(event) => event.preventDefault()}
-        >
-          {isSignup ? (
-            <FormField label="Nom complet" required>
-              {(field) => (
-                <Input
-                  autoComplete="name"
-                  placeholder="Camille Martin"
-                  {...field}
-                />
-              )}
-            </FormField>
-          ) : null}
-          <FormField label="Adresse e-mail" required>
-            {(field) => (
-              <Input
-                autoComplete="email"
-                placeholder="nom@exemple.fr"
-                type="email"
-                {...field}
-              />
-            )}
-          </FormField>
-          <FormField label="Mot de passe" required>
-            {(field) => (
-              <Input
-                autoComplete={isSignup ? 'new-password' : 'current-password'}
-                placeholder="Au moins 8 caractères"
-                type="password"
-                {...field}
-              />
-            )}
-          </FormField>
-          <Button className="w-full" type="submit">
-            {isSignup ? 'Créer mon compte' : 'Se connecter'}
-          </Button>
-        </form>
+        {isSignup ? <RegisterForm /> : <LoginForm />}
         <p className="mt-6 text-center text-sm text-muted-foreground">
           {isSignup ? 'Vous avez déjà un compte ? ' : 'Pas encore de compte ? '}
           <Link
