@@ -1,7 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
-import { Link, useLocation, useNavigate } from 'react-router-dom'
+import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { FormField } from '@/components/form-field'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -183,6 +183,12 @@ function RegisterForm() {
 
 export function AuthPage({ mode }: AuthPageProps) {
   const isSignup = mode === 'signup'
+  const { isAuthenticated } = useAuth()
+
+  // Already signed in: straight to the workspace.
+  if (isAuthenticated) {
+    return <Navigate replace to="/app" />
+  }
 
   return (
     <main className="mx-auto grid min-h-[calc(100svh-4rem)] w-full max-w-7xl items-center gap-10 px-5 py-12 sm:px-8 lg:grid-cols-[1fr_.8fr] lg:gap-20">

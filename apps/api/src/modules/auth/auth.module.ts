@@ -1,15 +1,25 @@
 import { Module } from '@nestjs/common'
+import { ConfigService } from '@nestjs/config'
+import { JwtModule } from '@nestjs/jwt'
+import { AuthController } from './auth.controller.js'
+import { AuthService } from './auth.service.js'
+import { JwtStrategy } from './strategies/jwt.strategy.js'
 
-/**
- * Auth module — shell only at this stage.
- *
- * TODO Phase 5: register / login / refresh / logout endpoints,
- * JWT access + refresh strategy, bcrypt password hashing,
- * RefreshToken persistence, guards and decorators
- * (@Public, @CurrentUser).
- */
 @Module({
-  providers: [],
-  controllers: [],
+  imports: [
+    JwtModule.registerAsync({
+      inject: [ConfigService],
+      useFactory: (config: ConfigService) => ({
+        secret: config.getOrThrow<string>('JWT_ACCESS_SECRET'),
+        signOptions: {
+          // ms-style duration string ("15m")
+          expiresIn: config.getOrThrow<string>('JWT_ACCESS_TTL') as never,
+        },
+      }),
+    }),
+  ],
+  controllers: [AuthController],
+  providers: [AuthService, JwtStrategy],
+  exports: [AuthService],
 })
 export class AuthModule {}

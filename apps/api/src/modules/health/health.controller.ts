@@ -1,14 +1,18 @@
 import { Controller, Get, VERSION_NEUTRAL } from '@nestjs/common'
+import { SkipThrottle } from '@nestjs/throttler'
 import {
   ApiOkResponse,
   ApiOperation,
   ApiServiceUnavailableResponse,
   ApiTags,
 } from '@nestjs/swagger'
+import { Public } from '../../common/decorators/public.decorator.js'
 import { HealthService, type HealthResponse } from './health.service.js'
 
 @ApiTags('health')
 // Version-neutral so operational probes hit a stable path: /api/health
+@SkipThrottle()
+@Public()
 @Controller({ path: 'health', version: VERSION_NEUTRAL })
 export class HealthController {
   constructor(private readonly healthService: HealthService) {}

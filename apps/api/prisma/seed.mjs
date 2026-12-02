@@ -7,14 +7,12 @@
  */
 
 import { PrismaClient } from '@prisma/client'
-import { randomBytes, scryptSync } from 'node:crypto'
+import * as argon2 from 'argon2'
 
 const prisma = new PrismaClient()
 
-function hashPassword(password) {
-  const salt = randomBytes(16).toString('hex')
-  const hash = scryptSync(password, salt, 64).toString('hex')
-  return `scrypt$${salt}$${hash}`
+async function hashPassword(password) {
+  return argon2.hash(password)
 }
 
 async function main() {
@@ -32,7 +30,7 @@ async function main() {
     data: {
       fullName: 'Utilisateur Demo',
       email: 'demo@smartcv.dev',
-      passwordHash: hashPassword('demo1234'),
+      passwordHash: await hashPassword('Demo1234'),
     },
   })
 
@@ -140,7 +138,7 @@ async function main() {
   })
 
   console.log('Seed complete:')
-  console.log('  user:  demo@smartcv.dev / demo1234')
+  console.log('  user:  demo@smartcv.dev / Demo1234')
   console.log(`  cv:    ${cv.id} (${cv.title})`)
 }
 

@@ -199,6 +199,10 @@ export interface AiExperienceOptimizationResponse {
 export interface ApiError {
   message: string
   statusCode: number
+  code?: string
+  details?: unknown
+  timestamp?: string
+  path?: string
 }
 
 export interface PaginatedResponse<T> {
