@@ -2,6 +2,7 @@ import { NestFactory } from '@nestjs/core'
 import { ConfigService } from '@nestjs/config'
 import helmet from 'helmet'
 import express from 'express'
+import cookieParser from 'cookie-parser'
 import { AppModule } from './app.module.js'
 import { configureApplication, setupSwagger } from './configure-application.js'
 import { GlobalExceptionFilter } from './common/filters/global-exception.filter.js'
@@ -12,6 +13,9 @@ async function bootstrap() {
   // limits below (Nest's default would otherwise parse unbounded bodies
   // before our middleware runs).
   const app = await NestFactory.create(AppModule, { bodyParser: false })
+
+  // Refresh-token cookie support
+  app.use(cookieParser())
 
   // Security headers
   app.use(
