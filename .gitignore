@@ -1,8 +1,6 @@
-# Dependencies
+# Dependencies and build output
 node_modules/
 **/node_modules/
-
-# Build output and test artifacts
 dist/
 build/
 **/dist/
@@ -22,9 +20,16 @@ test-results/
 **/.env.*
 !**/.env.example
 
-# Tool and editor state
+# Generated documents and test artifacts
+*.pdf
+playwright-report/
+test-results/
+.nyc_output/
+
+# Operating system, editor and tool state
 .DS_Store
 Thumbs.db
+Desktop.ini
 .idea/
 .vscode/*
 !.vscode/extensions.json
@@ -34,3 +39,6 @@ Thumbs.db
 *.log
 npm-debug.log*
 *.tsbuildinfo
+
+# Accidental nested repository clone (not part of the monorepo)
+cv-generator-ai-esprit/
