@@ -73,8 +73,3 @@ The mock is clearly documented in the file header with per-phase TODOs.
 - 4 ESLint warnings (`react-hooks/incompatible-library`) from React Hook Form `watch()` in the React Compiler plugin — known limitation, compiler skips those components.
 - Version comparison UI (compare two versions side by side) is structure-only; full diff view comes with Phase 11.
 - No pull requests exist on GitHub (no gh CLI). Merges done locally and pushed.
-
-## Known Remaining Issues
-
-- 10 moderate audit advisories in Jest's transitive dependencies (`glob`, `minimatch`) — dev-only, documented in `docs/security-notes.md`. Defer until a safe Jest upgrade path is available.
-- No pull requests exist on GitHub (previous agent had no gh CLI). Merges done locally and pushed.
