@@ -6,6 +6,7 @@
  */
 
 import { useCallback, useState } from 'react'
+import { CheckCircle2, Loader2, AlertCircle } from 'lucide-react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { ErrorState } from '@/components/feedback/error-state'
 import { LoadingState } from '@/components/feedback/loading-state'
@@ -29,6 +30,17 @@ import type {
   CvLanguage,
   CvCertification,
 } from '@/lib/api/types'
+
+function SaveIndicator({ status }: { status: 'idle' | 'saving' | 'saved' | 'error' }) {
+  if (status === 'idle') return null
+  return (
+    <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
+      {status === 'saving' && <><Loader2 aria-hidden="true" className="size-3 animate-spin" />Sauvegarde…</>}
+      {status === 'saved' && <><CheckCircle2 aria-hidden="true" className="size-3 text-success" />Sauvegardé</>}
+      {status === 'error' && <><AlertCircle aria-hidden="true" className="size-3 text-destructive" />Erreur de sauvegarde</>}
+    </span>
+  )
+}
 import type { PersonalInfoFormValues } from '@/lib/cv-schemas'
 
 const STEPS = [
@@ -47,12 +59,20 @@ function EditorContent({ cv: initialCv }: { cv: CvDetail }) {
   // clobber unsaved user edits.
   const [cv, setCv] = useState<CvDetail>(initialCv)
   const [step, setStep] = useState(0)
+  const [saveStatus, setSaveStatus] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle')
   const updateCv = useUpdateCv(cv.id)
 
   const save = useCallback(
     async (partial: Partial<CvDetail>) => {
       setCv((current) => ({ ...current, ...partial }))
-      await updateCv.mutateAsync(partial)
+      setSaveStatus('saving')
+      try {
+        await updateCv.mutateAsync(partial)
+        setSaveStatus('saved')
+        setTimeout(() => setSaveStatus('idle'), 2000)
+      } catch {
+        setSaveStatus('error')
+      }
     },
     [updateCv],
   )

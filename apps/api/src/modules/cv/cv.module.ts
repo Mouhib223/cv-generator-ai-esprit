@@ -1,14 +1,10 @@
 import { Module } from '@nestjs/common'
+import { CvController } from './cv.controller.js'
+import { CvService } from './cv.service.js'
 
-/**
- * CV module — shell only at this stage.
- *
- * TODO Phase 6: CRUD for CVs and all owned sections
- * (personal info, experiences, educations, skills, languages,
- * certifications), ownership scoping, search/sort.
- */
 @Module({
-  providers: [],
-  controllers: [],
+  controllers: [CvController],
+  providers: [CvService],
+  exports: [CvService],
 })
 export class CvModule {}
