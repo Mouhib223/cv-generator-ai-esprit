@@ -17,7 +17,11 @@ type ThemeContextValue = {
 const ThemeContext = createContext<ThemeContextValue | null>(null)
 
 function getInitialTheme(): Theme {
-  return localStorage.getItem('smartcv-theme') === 'dark' ? 'dark' : 'light'
+  const stored = localStorage.getItem('smartcv-theme')
+  if (stored === 'dark' || stored === 'light') return stored
+  return window.matchMedia('(prefers-color-scheme: dark)').matches
+    ? 'dark'
+    : 'light'
 }
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
