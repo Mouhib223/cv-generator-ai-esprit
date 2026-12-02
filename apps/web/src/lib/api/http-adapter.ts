@@ -130,7 +130,10 @@ export class HttpApiAdapter extends MockApiAdapter {
     return apiJson<CvDetail>('/cvs', { method: 'POST', body: payload })
   }
 
-  override async updateCv(id: string, payload: UpdateCvPayload): Promise<CvDetail> {
+  override async updateCv(
+    id: string,
+    payload: UpdateCvPayload,
+  ): Promise<CvDetail> {
     // Use bulk-save for full editor saves; PATCH for quick metadata updates
     if (this.isBulkPayload(payload)) {
       return apiJson<CvDetail>(`/cvs/${id}/bulk-save`, {
@@ -138,7 +141,10 @@ export class HttpApiAdapter extends MockApiAdapter {
         body: this.toBulkPayload(payload),
       })
     }
-    return apiJson<CvDetail>(`/cvs/${id}`, { method: 'PATCH', body: this.toMetaPayload(payload) })
+    return apiJson<CvDetail>(`/cvs/${id}`, {
+      method: 'PATCH',
+      body: this.toMetaPayload(payload),
+    })
   }
 
   override async deleteCv(id: string): Promise<void> {
@@ -153,15 +159,26 @@ export class HttpApiAdapter extends MockApiAdapter {
 
   /** True when the payload contains section data (autosave path). */
   private isBulkPayload(p: UpdateCvPayload): boolean {
-    return !!(p.personalInfo || p.experiences || p.educations ||
-      p.skills || p.languages || p.certifications)
+    return !!(
+      p.personalInfo ||
+      p.experiences ||
+      p.educations ||
+      p.skills ||
+      p.languages ||
+      p.certifications
+    )
   }
 
   private toBulkPayload(p: UpdateCvPayload) {
     return {
-      meta: p.title || p.template || p.status || p.customization
-        ? { title: p.title, template: p.template, status: p.status, customization: p.customization }
-        : undefined,
+      meta:
+        p.title || p.template || p.customization
+          ? {
+              title: p.title,
+              template: p.template,
+              customization: p.customization,
+            }
+          : undefined,
       personalInfo: p.personalInfo,
       experiences: p.experiences,
       educations: p.educations,
@@ -175,8 +192,9 @@ export class HttpApiAdapter extends MockApiAdapter {
     return {
       ...(p.title !== undefined ? { title: p.title } : {}),
       ...(p.template !== undefined ? { template: p.template } : {}),
-      ...(p.status !== undefined ? { status: p.status } : {}),
-      ...(p.customization !== undefined ? { customization: p.customization } : {}),
+      ...(p.customization !== undefined
+        ? { customization: p.customization }
+        : {}),
     }
   }
 

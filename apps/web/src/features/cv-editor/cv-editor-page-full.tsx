@@ -31,13 +31,32 @@ import type {
   CvCertification,
 } from '@/lib/api/types'
 
-function SaveIndicator({ status }: { status: 'idle' | 'saving' | 'saved' | 'error' }) {
+function SaveIndicator({
+  status,
+}: {
+  status: 'idle' | 'saving' | 'saved' | 'error'
+}) {
   if (status === 'idle') return null
   return (
     <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
-      {status === 'saving' && <><Loader2 aria-hidden="true" className="size-3 animate-spin" />Sauvegarde…</>}
-      {status === 'saved' && <><CheckCircle2 aria-hidden="true" className="size-3 text-success" />Sauvegardé</>}
-      {status === 'error' && <><AlertCircle aria-hidden="true" className="size-3 text-destructive" />Erreur de sauvegarde</>}
+      {status === 'saving' && (
+        <>
+          <Loader2 aria-hidden="true" className="size-3 animate-spin" />
+          Sauvegarde…
+        </>
+      )}
+      {status === 'saved' && (
+        <>
+          <CheckCircle2 aria-hidden="true" className="size-3 text-success" />
+          Sauvegardé
+        </>
+      )}
+      {status === 'error' && (
+        <>
+          <AlertCircle aria-hidden="true" className="size-3 text-destructive" />
+          Erreur de sauvegarde
+        </>
+      )}
     </span>
   )
 }
@@ -59,7 +78,9 @@ function EditorContent({ cv: initialCv }: { cv: CvDetail }) {
   // clobber unsaved user edits.
   const [cv, setCv] = useState<CvDetail>(initialCv)
   const [step, setStep] = useState(0)
-  const [saveStatus, setSaveStatus] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle')
+  const [saveStatus, setSaveStatus] = useState<
+    'idle' | 'saving' | 'saved' | 'error'
+  >('idle')
   const updateCv = useUpdateCv(cv.id)
 
   const save = useCallback(
@@ -123,6 +144,9 @@ function EditorContent({ cv: initialCv }: { cv: CvDetail }) {
 
   const form = (
     <div className="flex min-h-0 flex-col gap-6 overflow-y-auto">
+      <div className="flex justify-end">
+        <SaveIndicator status={saveStatus} />
+      </div>
       <StepIndicator
         currentStep={step}
         onStepClick={(i) => i <= step && setStep(i)}
