@@ -1,13 +1,12 @@
 import { Module } from '@nestjs/common'
+import { AuthModule } from '../auth/auth.module.js'
+import { UsersController } from './users.controller.js'
+import { UsersService } from './users.service.js'
 
-/**
- * Users module — shell only at this stage.
- *
- * TODO Phase 5: profile read/update, password change,
- * account deletion (cascade).
- */
 @Module({
-  providers: [],
-  controllers: [],
+  imports: [AuthModule],
+  controllers: [UsersController],
+  providers: [UsersService],
+  exports: [UsersService],
 })
 export class UsersModule {}

@@ -40,12 +40,17 @@ export async function createTestApp(): Promise<
     await import('../src/configure-application.js')
   const { GlobalExceptionFilter } =
     await import('../src/common/filters/global-exception.filter.js')
+  const express = (await import('express')).default
+  const cookieParser = (await import('cookie-parser')).default
 
   const moduleFixture = await Test.createTestingModule({
     imports: [AppModule],
   }).compile()
 
   const app = moduleFixture.createNestApplication()
+  app.use(express.json({ limit: '10kb' }))
+  app.use(express.urlencoded({ extended: true, limit: '10kb' }))
+  app.use(cookieParser())
   configureApplication(app)
   setupSwagger(app) // exposes /api/docs-json for the e2e contract test
   app.useGlobalFilters(new GlobalExceptionFilter())
